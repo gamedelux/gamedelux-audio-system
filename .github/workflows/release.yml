@@ -1,0 +1,73 @@
+name: Release
+
+# Baut das Windows-Setup aus diesem Repository und veröffentlicht es als GitHub-Release.
+# Ist die Aufnahme bei der SignPath Foundation zugesagt und sind die Variablen unten gesetzt, wird das
+# Setup vorher signiert (jede Signierung muss in SignPath manuell freigegeben werden).
+#
+# Einmalig in GitHub ▸ Settings ▸ Secrets and variables ▸ Actions eintragen:
+#   Secret    SIGNPATH_API_TOKEN          (API-Token des SignPath-CI-Benutzers)
+#   Variable  SIGNPATH_ORGANIZATION_ID    (aus SignPath)
+#   Variable  SIGNPATH_PROJECT_SLUG       Projekt-Kürzel aus SignPath (gamedelux-audio-system)
+#   Variable  SIGNPATH_POLICY_SLUG        Signierrichtlinie mit Freigabe (release-signing)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  setup:
+    name: Setup bauen (und signieren)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Umgebung prüfen
+        shell: pwsh
+        run: ./bootstrap.ps1
+      - name: Setup bauen (ohne eigene virtuelle Geräte)
+        shell: pwsh
+        run: ./scripts/build-installer.ps1 -NoDriver -NoRestart
+      - name: Protokoll sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-log
+          path: logs/installer.log
+      - name: Setup als Artefakt hochladen
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-unsigned
+          path: artifacts/GameDeLux-Audio-System-Setup.exe
+          if-no-files-found: error
+      - name: Bei SignPath signieren
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3.3
+        with:
+          connector-url: ${{ vars.SIGNPATH_CONNECTOR_URL || 'https://githubactions.connector.signpath.io' }}
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: signed
+      - name: Signiertes Setup übernehmen
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: Copy-Item signed/GameDeLux-Audio-System-Setup.exe artifacts/ -Force
+      - name: GitHub-Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/GameDeLux-Audio-System-Setup.exe
+          body: |
+            Windows-Setup von GameDeLux Audio System. Code signing policy: siehe docs/code-signing-policy.md.

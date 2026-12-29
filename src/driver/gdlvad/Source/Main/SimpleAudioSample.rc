@@ -1,0 +1,32 @@
+/*++
+
+Copyright (c) Microsoft Corporation All Rights Reserved
+
+Module Name:
+
+    SimpleAudioSample.rc
+
+Abstract:
+
+--*/
+
+#include <windows.h>
+
+#include <ntverp.h>
+
+// Eigene Herstellerangaben statt der Microsoft-Vorgaben aus ntverp.h.
+#undef VER_COMPANYNAME_STR
+#define VER_COMPANYNAME_STR         "GAMEDELUX"
+#undef VER_PRODUCTNAME_STR
+#define VER_PRODUCTNAME_STR         "GDL Audio Studio"
+#define VER_FILETYPE                VFT_DRV
+#define VER_FILESUBTYPE             VFT2_DRV_SOUND
+#define VER_FILEDESCRIPTION_STR     "GDL Audio Studio Virtual Audio Driver"
+#define VER_INTERNALNAME_STR        "gdlvad.sys"
+#define VER_ORIGINALFILENAME_STR    "gdlvad.sys"
+
+#define VER_LEGALCOPYRIGHT_STR      "Basiert auf Microsoft SimpleAudioSample (MS-PL), Copyright (C) Microsoft Corp."
+
+#include "common.ver"
+
+

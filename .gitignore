@@ -1,0 +1,12 @@
+build/
+out/
+bin/
+obj/
+*.user
+.vs/
+artifacts/
+*.wav
+TestResults/
+src/driver/gdlvad/packages/
+src/driver/gdlvad/**/x64/
+src/driver/gdlvad/x64/

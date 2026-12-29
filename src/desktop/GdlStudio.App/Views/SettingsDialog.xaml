@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alle Einstellungen an einem Ort: links die Bereiche, rechts Karten. DataContext: SettingsViewModel
+     (Bearbeitungskopie; übernommen wird erst mit "Übernehmen"). Live & Hotkeys, OBS sowie Start & Fenster
+     liefert MainWindow als fertige Inhalte (SetPageContent). -->
+<ContentDialog
+    x:Class="GdlStudio.App.Views.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    PrimaryButtonText="Übernehmen"
+    CloseButtonText="Abbrechen"
+    DefaultButton="Primary">
+
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">1120</x:Double>
+        <x:Double x:Key="ContentDialogMaxHeight">900</x:Double>
+        <Thickness x:Key="ContentDialogPadding">0,0,0,20</Thickness>
+
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Gdl.SurfaceRaised}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Gdl.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="18,16,18,18" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Gdl.TextPrimary}" />
+        </Style>
+        <Style x:Key="CardHint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{StaticResource Gdl.TextSecondary}" />
+        </Style>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Gdl.TextPrimary}" />
+        </Style>
+    </ContentDialog.Resources>
+
+    <Grid x:Name="Shell" Width="1020" Height="640">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Border Background="{StaticResource Gdl.Surface}" BorderBrush="{StaticResource Gdl.Border}" BorderThickness="0,0,1,0" Padding="12,18,12,12">
+            <Grid RowSpacing="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="10" Padding="6,0,0,0">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="{StaticResource Gdl.Accent}">
+                        <FontIcon Glyph="&#xE713;" FontSize="18" Foreground="{StaticResource Gdl.AccentText}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Einstellungen" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Gdl.TextPrimary}" />
+                        <TextBlock Text="GameDeLux Audio System" FontSize="11" Foreground="{StaticResource Gdl.TextSecondary}" />
+                    </StackPanel>
+                </StackPanel>
+                <ListView x:Name="Nav" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnNavChanged" Padding="0" />
+                <TextBlock x:Name="VersionLabel" Grid.Row="2" FontSize="11" Padding="8,0,0,0" Foreground="{StaticResource Gdl.TextSecondary}" />
+            </Grid>
+        </Border>
+
+        <!-- Seiten -->
+        <ScrollViewer x:Name="Scroller" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="28,22,28,10">
+            <Grid>
+                <!-- Audio -->
+                <StackPanel x:Name="PageAudio" Spacing="14">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Audio" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Geräte und Latenz des Audio-Hosts" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Geräte" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{Binding DeviceStatus}" Style="{StaticResource CardHint}" />
+                            <ComboBox Header="Monitor-Ausgabe (Kopfhörer)" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding Outputs}" DisplayMemberPath="Name"
+                                      SelectedItem="{Binding SelectedOutput, Mode=TwoWay}"
+                                      IsEnabled="{Binding DevicesAvailable}" />
+                            <TextBlock Text="{Binding OutputHint}" Style="{StaticResource CardHint}" />
+                            <ComboBox Header="Mikrofon (Eingang Mic 1)" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding Inputs}" DisplayMemberPath="Name"
+                                      SelectedItem="{Binding SelectedInput, Mode=TwoWay}"
+                                      IsEnabled="{Binding DevicesAvailable}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Latenz" Style="{StaticResource CardTitle}" />
+                            <ComboBox Header="Puffer (Latenz gegen Aussetzer)" MinWidth="220"
+                                      ItemsSource="{Binding BufferOptions}"
+                                      SelectedIndex="{Binding BufferIndex, Mode=TwoWay}" />
+                            <TextBlock Style="{StaticResource CardHint}"
+                                       Text="Der Puffer ist ein Wunschwert: Windows und der Treiber geben eine Untergrenze vor (Voicemeeter VAIO z. B. 22 ms). Die tatsächliche Latenz steht unten in der Statusleiste. Geräte im Exklusivmodus lassen sich nicht öffnen; der Host meldet das und bleibt bei der bisherigen Auswahl." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Aufnahme -->
+                <StackPanel x:Name="PageRecording" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Aufnahme" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Mehrspur: jeder Kanal mit REC wird eine eigene Datei – saubere Einzelspuren für den Schnitt" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Speicherort" Style="{StaticResource CardTitle}" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding RecordingFolder, Mode=TwoWay}" />
+                                <Button Grid.Column="1" Content="Ordner wählen …" Click="OnPickRecordingFolder" />
+                            </Grid>
+                            <TextBlock Text="Jede Aufnahme bekommt darin einen eigenen Unterordner mit Datum und Uhrzeit." Style="{StaticResource CardHint}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Format" Style="{StaticResource CardTitle}" />
+                            <ComboBox Header="Dateiformat" HorizontalAlignment="Stretch" ItemsSource="{Binding RecordFormatOptions}"
+                                      SelectedIndex="{Binding RecordFormatIndex, Mode=TwoWay}" />
+                            <Border Background="{StaticResource Gdl.AccentSoft}" CornerRadius="6" Padding="10,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{StaticResource Gdl.Accent}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding RecordFormatHint}" Style="{StaticResource CardHint}" MaxWidth="660" />
+                                </StackPanel>
+                            </Border>
+                            <ComboBox Header="Abgriff der Spuren" HorizontalAlignment="Stretch" ItemsSource="{Binding RecordTapOptions}"
+                                      SelectedIndex="{Binding RecordTapIndex, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Live & Hotkeys (Inhalt aus MainWindow) -->
+                <StackPanel x:Name="PageLive" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Live &amp; Hotkeys" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Räuspern, Piep und globale Tastenkürzel (wirken auch im Spiel)" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <ContentControl x:Name="LiveHost" HorizontalContentAlignment="Stretch" />
+                </StackPanel>
+
+                <!-- OBS -->
+                <StackPanel x:Name="PageObs" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="OBS" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="GAS als Audioquelle in OBS, Chat Mic für Discord und Szenensteuerung" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <ContentControl x:Name="ObsHost" HorizontalContentAlignment="Stretch" />
+                </StackPanel>
+
+                <!-- MIDI -->
+                <StackPanel x:Name="PageMidi" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="MIDI-Controller" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Fader-Boxen, Pad-Controller und Stream Deck (MIDI) steuern GAS – mit LED-Rückmeldung" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <ContentControl x:Name="MidiHost" HorizontalContentAlignment="Stretch" />
+                </StackPanel>
+
+                <!-- Start & Fenster -->
+                <StackPanel x:Name="PageStart" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Start &amp; Fenster" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Wie GAS startet, schließt und den Audio-Host führt" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <ContentControl x:Name="StartHost" HorizontalContentAlignment="Stretch" />
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Audio-Host und Sitzung" Style="{StaticResource CardTitle}" Margin="0,0,0,6" />
+                            <ToggleSwitch Header="Audio-Host automatisch starten" IsOn="{Binding AutoStartHost, Mode=TwoWay}" />
+                            <ToggleSwitch Header="Host beim Beenden mit beenden (nur wenn von hier gestartet)" IsOn="{Binding StopHostOnExit, Mode=TwoWay}" />
+                            <ToggleSwitch Header="Letzte Sitzung wiederherstellen" IsOn="{Binding RestoreSession, Mode=TwoWay}" />
+                            <ToggleSwitch Header="Fenster mittig auf dem Bildschirm öffnen" IsOn="{Binding StartCentered, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Darstellung -->
+                <StackPanel x:Name="PageLook" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Darstellung" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Theme, Meter und Kanalzüge" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Theme" Style="{StaticResource CardTitle}" />
+                            <ComboBox MinWidth="280" ItemsSource="{Binding Themes}" DisplayMemberPath="DisplayName"
+                                      SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Meter" Style="{StaticResource CardTitle}" />
+                            <Slider Header="Rücklauf (dB pro Sekunde)" Minimum="5" Maximum="60" StepFrequency="1"
+                                    Value="{Binding MeterDecayDbPerSecond, Mode=TwoWay}" />
+                            <Slider Header="Spitzenwert halten (Sekunden, 0 = aus)" Minimum="0" Maximum="10" StepFrequency="0.5"
+                                    Value="{Binding PeakHoldSeconds, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Kanalzüge" Style="{StaticResource CardTitle}" />
+                            <Slider Header="Sub-Knöpfe am Eingang (0 = aus, 2 = Sub 1 und 2)" Minimum="0" Maximum="8" StepFrequency="1"
+                                    Value="{Binding SubButtonCount, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Über -->
+                <StackPanel x:Name="PageAbout" Spacing="14" Visibility="Collapsed">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Über GAS" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Version, Daten und Protokolle" Style="{StaticResource CardHint}" />
+                    </StackPanel>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <Border Width="48" Height="48" CornerRadius="10" Background="{StaticResource Gdl.Accent}">
+                                    <FontIcon Glyph="&#xE9E9;" FontSize="24" Foreground="{StaticResource Gdl.AccentText}" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="GameDeLux Audio System" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Gdl.TextPrimary}" />
+                                    <TextBlock x:Name="AboutVersion" Style="{StaticResource CardHint}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource CardHint}"
+                                       Text="Mischpult für Windows: virtuelle Eingänge und Ausgänge, Gruppen, AUX, VCA, Routing-Matrix, Live-Werkzeuge, Mehrspur-Aufnahme und Profile. Bestandteile: Audio-Engine (gdl-host) und Oberfläche." />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Protokolle und Daten öffnen" Click="OnOpenDataFolder" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <ContentControl x:Name="UpdateHost" HorizontalContentAlignment="Stretch" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</ContentDialog>

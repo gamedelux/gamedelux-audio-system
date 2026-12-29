@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Native WinUI-3-Oberfläche (unpackaged, selbstenthaltene Windows-App-SDK-Laufzeit).
+       Build nur unter Windows mit Visual Studio 2022/2026 und Workload
+       "Windows-Anwendungsentwicklung" bzw. "WinUI-Anwendungsentwicklung". -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>GdlStudio.App</RootNamespace>
+    <AssemblyName>GdlAudioStudio</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\gas.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Erstbuild auf Windows noch nicht verifiziert: unbekannte Analyzer-Warnungen
+         sollen den ersten Build nicht blockieren. Nach Verifikation wieder auf true. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- .NET-10-Fehler in ComWrappers (dotnet/runtime#129191, Fix #133292 in 10.0.14): Jeder an WinUI übergebene
+       Wert legt einen Eintrag in einer Debugger-Hilfsliste an, die nie geleert wird – der Speicher wuchs über
+       Nacht auf mehrere GB. Abhilfe laut Runtime-Team: Debugger-Hilfs-APIs abschalten. Nur im Release-Build;
+       Debug-Builds bleiben debugbar. -->
+  <!-- Build-Stempel (UTC) für den Updater: InformationalVersion = 2.0.0+yyyyMMddHHmm. Neuere Stempel = neueres Update. -->
+  <PropertyGroup>
+    <SourceRevisionId>$([System.DateTime]::UtcNow.ToString("yyyyMMddHHmm"))</SourceRevisionId>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebuggerSupport>false</DebuggerSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Stable-Kanal laut learn.microsoft.com, geprüft am 2026-12-14 (siehe docs/adr/0003). -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Symbol für Fenster, Taskleiste und Infobereich -->
+    <Content Include="Assets\gas.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GdlStudio.Core\GdlStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

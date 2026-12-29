@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plattformunabhängige UI-Logik (MVVM, Skalen, Themes, Sitzungsmodell).
+       Keine NuGet-Abhängigkeiten: baut offline und ist ohne Windows testbar. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>GdlStudio.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Öffentlicher Update-Schlüssel des Herausgebers; legt release.cmd beim ersten Mal an (privater Schlüssel bleibt auf dem Build-PC). -->
+    <EmbeddedResource Include="Update\update-key.pub" LogicalName="update-key.pub" Condition="Exists('Update\update-key.pub')" />
+  </ItemGroup>
+</Project>

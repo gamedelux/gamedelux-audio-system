@@ -1,0 +1,8 @@
+add_executable(gdl_ipc_tests test_main.cpp test_json.cpp test_protocol.cpp)
+target_include_directories(gdl_ipc_tests PRIVATE ${CMAKE_SOURCE_DIR}/tests/engine)
+target_link_libraries(gdl_ipc_tests PRIVATE gdl_ipc)
+if(MINGW)
+  target_link_options(gdl_ipc_tests PRIVATE -static)
+endif()
+target_compile_definitions(gdl_ipc_tests PRIVATE GDL_FIXTURE_DIR="${CMAKE_SOURCE_DIR}/tests/ipc/fixtures")
+add_test(NAME ipc_unit COMMAND gdl_ipc_tests)

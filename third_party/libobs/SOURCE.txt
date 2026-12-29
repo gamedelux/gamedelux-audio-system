@@ -1,0 +1,1 @@
+obs-studio 1aa92f2402ef4ef79c867e412a57ddc2f344e276 – nur die öffentlichen Header von libobs (GPL-2.0-or-later), für das GAS-OBS-Plugin.

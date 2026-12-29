@@ -1,0 +1,11 @@
+<Project>
+  <!-- WDK und SDK per NuGet (Version wie in packages.config). Paketordner: GDL_WDK_PACKAGES,
+       sonst "packages" neben dieser Datei. scripts/build-driver.ps1 legt ihn außerhalb von OneDrive an. -->
+  <PropertyGroup>
+    <GdlWdkPackages Condition="'$(GDL_WDK_PACKAGES)' != ''">$(GDL_WDK_PACKAGES)\</GdlWdkPackages>
+    <GdlWdkPackages Condition="'$(GdlWdkPackages)' == ''">$(MSBuildThisFileDirectory)packages\</GdlWdkPackages>
+  </PropertyGroup>
+  <Import Project="$(GdlWdkPackages)Microsoft.Windows.WDK.x64.10.0.28000.3231\build\native\Microsoft.Windows.WDK.x64.props" Condition="Exists('$(GdlWdkPackages)Microsoft.Windows.WDK.x64.10.0.28000.3231\build\native\Microsoft.Windows.WDK.x64.props') and '$(Platform)' == 'x64'" />
+  <Import Project="$(GdlWdkPackages)Microsoft.Windows.SDK.CPP.x64.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.x64.props" Condition="Exists('$(GdlWdkPackages)Microsoft.Windows.SDK.CPP.x64.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.x64.props') and '$(Platform)' == 'x64'" />
+  <Import Project="$(GdlWdkPackages)Microsoft.Windows.SDK.CPP.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.props" Condition="Exists('$(GdlWdkPackages)Microsoft.Windows.SDK.CPP.10.0.28000.3231\build\native\Microsoft.Windows.SDK.cpp.props')" />
+</Project>

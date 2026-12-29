@@ -1,0 +1,2 @@
+3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+VST 3.8.1 (steinbergmedia/vst3sdk, nur Hosting-Teile)
