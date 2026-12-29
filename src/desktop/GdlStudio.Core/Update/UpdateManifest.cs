@@ -152,32 +152,38 @@ public sealed class UpdateService
         var dir = Path.Combine(Path.GetTempPath(), "GAS-Update");
         Directory.CreateDirectory(dir);
         var target = Path.Combine(dir, m.File);
-        await using (var outFile = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
+        try
         {
-            Stream input = IsUrl(from) ? await _http.GetStreamAsync(from, ct) : new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read);
-            await using (input)
+            await using (var outFile = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                var buf = new byte[1 << 16];
-                long done = 0;
-                int n;
-                while ((n = await input.ReadAsync(buf, ct)) > 0)
+                Stream input = IsUrl(from) ? await _http.GetStreamAsync(from, ct) : new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read);
+                await using (input)
                 {
-                    done += n;
-                    if (done > m.Size) throw new InvalidDataException("Datei größer als angegeben – abgebrochen.");
-                    await outFile.WriteAsync(buf.AsMemory(0, n), ct);
-                    progress?.Report((double)done / m.Size);
+                    var buf = new byte[1 << 16];
+                    long done = 0;
+                    int n;
+                    while ((n = await input.ReadAsync(buf, ct)) > 0)
+                    {
+                        done += n;
+                        if (done > m.Size) throw new InvalidDataException("Datei größer als angegeben – abgebrochen.");
+                        await outFile.WriteAsync(buf.AsMemory(0, n), ct);
+                        progress?.Report((double)done / m.Size);
+                    }
+                    if (done != m.Size) throw new InvalidDataException("Datei unvollständig heruntergeladen.");
                 }
-                if (done != m.Size) throw new InvalidDataException("Datei unvollständig heruntergeladen.");
             }
-        }
-        await using (var check = System.IO.File.OpenRead(target))
-        {
-            var hash = Convert.ToHexString(await SHA256.HashDataAsync(check, ct)).ToLowerInvariant();
+            string hash;
+            // Datei erst schließen, dann gegebenenfalls löschen (Windows sperrt offene Dateien).
+            await using (var check = System.IO.File.OpenRead(target))
+                hash = Convert.ToHexString(await SHA256.HashDataAsync(check, ct)).ToLowerInvariant();
             if (hash != m.Sha256.ToLowerInvariant())
-            {
-                System.IO.File.Delete(target);
                 throw new InvalidDataException("Prüfsumme stimmt nicht – Datei verworfen.");
-            }
+        }
+        catch
+        {
+            // Unvollständige oder falsche Datei nie liegen lassen.
+            try { System.IO.File.Delete(target); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            throw;
         }
         return target;
     }
