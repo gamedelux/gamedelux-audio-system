@@ -54,8 +54,8 @@ Die App benötigt keine Adminrechte; das Werkzeug `gdl-engine-cli` ändert keine
 
 ## Lizenz
 
-GPL-3.0-or-later, Copyright (C) 2026 Shaduckster (GAMEDELUX). Details: [LICENSE.md](LICENSE.md),
-Lizenztext: [COPYING](COPYING), Fremdkomponenten: [LICENSES/THIRD_PARTY.md](LICENSES/THIRD_PARTY.md).
+GPL-3.0-or-later, Copyright (C) 2026 Shaduckster (GAMEDELUX). Details: [NOTICE.md](NOTICE.md),
+Lizenztext: [LICENSE](LICENSE), Fremdkomponenten: [LICENSES/THIRD_PARTY.md](LICENSES/THIRD_PARTY.md).
 
 ## Code signing policy
 

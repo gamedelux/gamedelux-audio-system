@@ -1,4 +1,4 @@
-# Lizenz
+# Lizenzhinweise
 
 GameDeLux Audio System (GAS)
 Copyright (C) 2026 Shaduckster (GAMEDELUX)
@@ -9,7 +9,7 @@ Version 3 der Lizenz oder (nach deiner Wahl) jeder späteren Version (GPL-3.0-or
 
 Dieses Programm wird in der Hoffnung verteilt, dass es nützlich ist, aber OHNE JEDE GEWÄHRLEISTUNG –
 sogar ohne die implizite Gewährleistung der MARKTREIFE oder der EIGNUNG FÜR EINEN BESTIMMTEN ZWECK.
-Den vollständigen Lizenztext (englisch, maßgeblich) enthält die Datei [COPYING](COPYING), siehe auch
+Den vollständigen Lizenztext (englisch, maßgeblich) enthält die Datei [LICENSE](LICENSE), siehe auch
 <https://www.gnu.org/licenses/gpl-3.0.html>.
 
 SPDX-License-Identifier: GPL-3.0-or-later

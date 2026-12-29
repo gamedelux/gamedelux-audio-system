@@ -12,7 +12,7 @@ Stand: 2026-12-29. Vor jeder Übernahme von Code und vor jedem Release erneut pr
 | SysVAD-Treiberbeispiel (Grundlage des eigenen Testtreibers) | src/driver | MS-PL | eigenständiges Programm, nicht mit GAS gelinkt; Copyright- und Lizenzhinweise bleiben erhalten |
 
 Alles andere (Engine, Desktop-Kern, Oberfläche, OBS-Plugin, Tests) ist Eigenentwicklung unter
-GPL-3.0-or-later (siehe LICENSE.md).
+GPL-3.0-or-later (siehe NOTICE.md).
 
 ## Auf Wunsch heruntergeladen (nicht mitgeliefert)
 
