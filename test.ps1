@@ -15,7 +15,7 @@ try {
     Enter-MsvcEnvironment
     $preset = "windows-msvc-$($Configuration.ToLower())"
     Write-Step "Engine-Tests ($preset)"
-    ctest --preset $preset
+    ctest --preset $preset --output-on-failure
     if ($LASTEXITCODE -ne 0) { $failed++ }
 
     Write-Step 'Desktop-Tests'
